@@ -1,0 +1,111 @@
+{
+  "entities": {
+    "ChatUser": {
+      "title": "ChatUser",
+      "description": "Public chat directory profile for discovering other Daymark users without exposing private PII like email addresses.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name shown in chat lists."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional profile avatar URL from Google Sign-In."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A direct 1-on-1 message thread between two Daymark users.",
+      "type": "object",
+      "properties": {
+        "participantUids": {
+          "type": "array",
+          "description": "Sorted list of exactly two participant Firebase Auth UIDs."
+        },
+        "participantNames": {
+          "type": "object",
+          "description": "Map of participant UID to display name."
+        },
+        "lastMessageText": {
+          "type": "string",
+          "description": "Preview text of the most recent message."
+        },
+        "lastSenderId": {
+          "type": "string",
+          "description": "UID of the user who sent the most recent message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last message timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["participantUids", "participantNames", "lastMessageText", "lastSenderId", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A single message within a direct conversation.",
+      "type": "object",
+      "properties": {
+        "senderId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the message sender."
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name of the sender at send time."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message body text."
+        },
+        "participantUids": {
+          "type": "array",
+          "description": "Denormalized participant UID list enabling zero-get list authorization."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Send timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["senderId", "senderName", "text", "participantUids", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/chat_users/{userId}": {
+      "schema": { "$ref": "#/entities/ChatUser" },
+      "description": "Public directory of signed-in users available for messaging."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Direct 1-on-1 chat threads scoped to participantUids."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside a direct conversation, denormalized with participantUids."
+    }
+  }
+}

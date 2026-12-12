@@ -1,0 +1,6 @@
+{
+  "name": "TikDay",
+  "description": "A full TikTok-style short-video app with vertical feed, Discover, video upload, Inbox messaging and calling, and customizable profiles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
